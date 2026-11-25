@@ -1,0 +1,340 @@
+# Project: Vinyl Vault
+
+## 1. Project Overview
+
+Vinyl Vault is a full-stack e-commerce web application designed for selling vinyl records and music albums across different genres.
+
+The application will allow users to create accounts, authenticate themselves, browse a catalog of vinyl records, search and filter albums, manage shopping carts, and place orders.
+
+A distinctive feature of the application will be the **Random Album Challenge**, which allows users to discover random albums based on their preferred genres, decades, and price ranges.
+
+The goal is to create a complete, functional, visually appealing, and maintainable e-commerce application while following good software engineering practices.
+
+## 2. Architectural Approach
+
+The application will follow a **Modular Monolithic Architecture**.
+
+All application functionality will exist within a single Django project and will be deployed as one application.
+
+However, the codebase must be organized into separate Django applications (modules), each responsible for a particular business domain.
+
+The architecture should prioritize:
+- Separation of responsibilities.
+- Maintainability.
+- Reusable components.
+- Clean and understandable code.
+- Database integrity.
+- Scalability without unnecessary complexity.
+
+Do not introduce microservices or distributed architecture.
+
+## 3. Technology Stack
+
+### Backend
+- Python 3
+- Django
+- Django ORM
+- Django Authentication System
+- Django Forms
+
+### Database
+- PostgreSQL
+
+### Frontend
+- HTML5
+- CSS3
+- Bootstrap 5
+- Django Templates
+- HTMX for dynamic interactions without requiring a separate frontend application.
+- Vanilla JavaScript when necessary.
+
+### Development and Testing
+- uv for Python dependency and environment management.
+- Pytest.
+- pytest-django.
+- Git and GitHub.
+- Docker and Docker Compose for containerized development.
+
+### Production (when ready)
+- Gunicorn or Uvicorn, depending on WSGI/ASGI deployment.
+- Nginx as a reverse proxy.
+- PostgreSQL as the production database.
+
+Avoid introducing unnecessary dependencies.
+
+## 4. Application Modules
+
+Organize the project into the following Django applications:
+
+### Accounts
+Responsible for:
+- User registration.
+- Login and logout.
+- Authentication.
+- User profiles.
+- Account management.
+
+Use Django's built-in authentication system and a custom user model established at the beginning of the project.
+
+### Catalog
+Responsible for:
+- Album management.
+- Artist management.
+- Genre management.
+- Album details.
+- Album covers.
+- Catalog browsing.
+- Searching.
+- Filtering.
+- Sorting.
+
+Users should be able to filter albums by:
+- Genre.
+- Release decade.
+- Price range.
+- Artist.
+
+Users should also be able to search by album title and artist name.
+
+The catalog should display albums in a responsive grid layout.
+
+Each album card should display its cover, title, artist, release year, and price.
+
+Clicking an album should open a dedicated detail page containing its complete information.
+
+### Cart
+Responsible for:
+- Adding albums to the shopping cart.
+- Removing products.
+- Updating quantities.
+- Calculating subtotals.
+- Calculating the total price.
+- Persisting cart contents between sessions for authenticated users.
+
+### Orders
+Responsible for:
+- Checkout.
+- Order creation.
+- Order items.
+- Order history.
+- Order status management.
+- Inventory updates.
+
+Implement appropriate database transactions to prevent inventory inconsistencies and overselling.
+
+Order items must preserve historical purchase prices and product information.
+
+Initially, implement a simulated checkout process rather than integrating a real payment gateway.
+
+### Random Challenge
+This module implements the distinctive Random Album Challenge functionality.
+
+Users should be able to select:
+- Music genre.
+- Release decade.
+- Minimum price.
+- Maximum price.
+
+After clicking the discovery button, the backend should randomly select an available album matching the selected criteria.
+
+Display the selected album with:
+- Album cover.
+- Album title.
+- Artist.
+- Release year.
+- Genre.
+- Price.
+- Link to the album detail page.
+
+If no matching albums exist, display an appropriate message.
+
+Also provide an option to discover a completely random album without filters.
+
+## 5. Database Design
+
+Use PostgreSQL and Django ORM.
+
+The initial database should contain the following entities:
+
+### User
+Use a custom Django user model.
+
+### Artist
+- id
+- name
+- biography
+
+### Genre
+- id
+- name
+- description
+
+### Album
+- id
+- title
+- artist (ForeignKey)
+- genres (ManyToManyField)
+- release_year
+- description
+- price
+- stock_quantity
+- cover_image
+- record_label
+- format
+- condition
+- created_at
+
+### Cart
+- id
+- user (ForeignKey)
+- created_at
+
+### CartItem
+- id
+- cart (ForeignKey)
+- album (ForeignKey)
+- quantity
+
+### Order
+- id
+- user (ForeignKey)
+- total_price
+- status
+- shipping_address
+- created_at
+
+### OrderItem
+- id
+- order (ForeignKey)
+- album (ForeignKey)
+- album_title (historical snapshot)
+- unit_price (historical snapshot)
+- quantity
+
+Implement appropriate database constraints, indexes, relationships, and validation.
+
+## 6. User Interface
+
+The application should have a modern, polished vinyl-record-store aesthetic.
+
+Design direction:
+- Dark background.
+- Warm cream typography.
+- Vintage-inspired visual elements.
+- Album artwork as the primary visual focus.
+- Clean navigation.
+- Responsive layouts.
+- Consistent spacing and typography.
+
+### Main Pages
+
+1. Homepage.
+2. Registration page.
+3. Login page.
+4. Album catalog.
+5. Album detail page.
+6. Shopping cart.
+7. Checkout page.
+8. Order confirmation page.
+9. User order history.
+10. Random Album Challenge page.
+
+### Homepage
+
+Include:
+- Navigation bar.
+- Hero section.
+- Featured albums.
+- Recently added albums.
+- Popular genres.
+- Random Album Challenge section.
+- Footer.
+
+### Catalog
+
+Use a responsive album grid with filtering and sorting controls.
+
+Consider a sidebar for filters on desktop and a collapsible filter interface on mobile.
+
+### Album Details
+
+Display the album cover prominently alongside its information, price, stock availability, and Add to Cart button.
+
+## 7. Administrative Functionality
+
+Use Django Admin for administrative operations.
+
+Administrators should be able to:
+- Create and edit albums.
+- Manage artists.
+- Manage genres.
+- Upload album covers.
+- Update stock quantities.
+- View orders.
+- Change order statuses.
+
+Configure Django Admin to make these operations convenient.
+
+## 8. Software Engineering Requirements
+
+Follow these principles throughout development:
+
+- Keep views relatively lightweight.
+- Separate complex business logic into service functions.
+- Use Django ORM rather than raw SQL unless necessary.
+- Use database transactions for operations involving multiple related records.
+- Validate user input on the server.
+- Use Django's CSRF protection.
+- Apply proper authentication and authorization.
+- Avoid duplicating code.
+- Use descriptive naming conventions.
+- Write tests for important business logic.
+- Use environment variables for sensitive configuration.
+- Never hardcode secrets or production credentials.
+- Follow Django security best practices.
+
+Do not overengineer the project.
+
+Prioritize readability, simplicity, and maintainability.
+
+## 9. Development Methodology
+
+Develop the application incrementally.
+
+Follow this order:
+
+1. Project initialization and environment configuration.
+2. PostgreSQL configuration.
+3. Custom user model.
+4. Database models and relationships.
+5. Authentication and registration.
+6. Album catalog.
+7. Album detail pages.
+8. Search, filtering, and sorting.
+9. Shopping cart.
+10. Checkout and order processing.
+11. Random Album Challenge.
+12. Administrative configuration.
+13. Testing and bug fixing.
+14. Responsive design improvements.
+15. Docker configuration and deployment.
+
+Do not generate the entire application at once.
+
+Work incrementally, explaining important architectural and implementation decisions.
+
+Before implementing a feature, explain which Django application it belongs to, which database models it uses, and how it interacts with the rest of the system.
+
+## 10. Important Instructions
+
+The primary objective is to build a complete, functional e-commerce application while maintaining a clean modular monolithic architecture.
+
+Do not introduce technologies simply because they are popular.
+
+Do not introduce React, Next.js, microservices, Kubernetes, Kafka, or unnecessary infrastructure.
+
+The selected stack is intentionally focused on Python, Django, PostgreSQL, Django Templates, HTMX, and Bootstrap.
+
+Prioritize development speed and ease of maintenance without sacrificing sound database design and backend engineering principles.
+
+Treat this as a real software engineering project, not just a demonstration or a collection of disconnected pages.
