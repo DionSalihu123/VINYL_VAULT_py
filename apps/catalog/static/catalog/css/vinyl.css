@@ -1,0 +1,125 @@
+body {
+    background: #f4f7fb;
+    color: #172033;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.navbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #dfe6f1;
+    box-shadow: 0 2px 12px rgba(30, 64, 175, 0.06);
+}
+
+.navbar-brand,
+.navbar .nav-link {
+    color: #1d4ed8 !important;
+}
+
+.navbar-toggler {
+    border-color: #bdd0f5;
+}
+
+.card,
+.table,
+.alert,
+.bg-secondary-subtle {
+    --bs-card-bg: #ffffff;
+    --bs-body-bg: #f4f7fb;
+}
+
+.card {
+    border: 1px solid #dfe6f1;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(30, 64, 175, 0.08);
+    color: #172033;
+}
+
+.card-title,
+.card h1,
+.card h2,
+.card h3 {
+    color: #172033;
+    font-weight: 700;
+}
+
+.card-text,
+.card p {
+    color: #4b5b73;
+}
+
+.table,
+.form-control,
+.form-select {
+    color: #172033;
+    background-color: #ffffff;
+    border-color: #cbd6e6;
+}
+
+.form-control:focus,
+.form-select:focus {
+    color: #172033;
+    background-color: #ffffff;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.18);
+}
+
+a {
+    color: #1d4ed8;
+}
+
+.btn-dark,
+.btn-primary {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+.btn-dark:hover,
+.btn-primary:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.btn-outline-dark,
+.btn-outline-light,
+.btn-outline-secondary {
+    color: #1d4ed8;
+    border-color: #94b4ee;
+}
+
+.btn-outline-dark:hover,
+.btn-outline-light:hover,
+.btn-outline-secondary:hover {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+.hero {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border: 1px solid #bfd4f4;
+    color: #172033;
+}
+
+.album-card img,
+.challenge-cover {
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.text-secondary {
+    color: #5f6f86 !important;
+}
+
+.album-card .card-title,
+.album-card h2,
+.album-card h3 {
+    color: #111827;
+    font-size: 1.05rem;
+    line-height: 1.35;
+}
+
+.album-card .card-text,
+.album-card p {
+    color: #4b5b73;
+}

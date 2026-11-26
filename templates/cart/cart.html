@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping cart | Vinyl Vault{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Shopping cart</h1>
+
+{% if cart_items %}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Album</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'catalog:album_detail' item.album.pk %}">
+                                {{ item.album.title }}
+                            </a>
+                            <div class="text-secondary small">
+                                {{ item.album.artist.name }}
+                            </div>
+                        </td>
+                        <td>${{ item.album.price }}</td>
+                        <td>
+                            <form class="d-flex"
+                                  method="post"
+                                  action="{% url 'cart:update' item.album.pk %}">
+                                {% csrf_token %}
+                                <input class="form-control form-control-sm me-2"
+                                       type="number"
+                                       name="quantity"
+                                       min="1"
+                                       max="{{ item.album.stock_quantity }}"
+                                       value="{{ item.quantity }}"
+                                       style="width: 90px;">
+                                <button class="btn btn-outline-dark btn-sm" type="submit">
+                                    Update
+                                </button>
+                            </form>
+                        </td>
+                        <td>${{ item.line_total }}</td>
+                        <td>
+                            <form method="post"
+                                  action="{% url 'cart:remove' item.album.pk %}">
+                                {% csrf_token %}
+                                <button class="btn btn-outline-danger btn-sm" type="submit">
+                                    Remove
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-end">
+        <div class="text-end">
+            <p class="h4">Subtotal: ${{ subtotal }}</p>
+            <a class="btn btn-dark" href="{% url 'orders:checkout' %}">
+                Checkout
+            </a>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-secondary">
+        Your cart is empty.
+        <a href="{% url 'catalog:album_list' %}">Browse the catalog</a>.
+    </div>
+{% endif %}
+{% endblock %}

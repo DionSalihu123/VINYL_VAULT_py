@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}My orders | Vinyl Vault{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">My orders</h1>
+
+{% for order in orders %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <h2 class="h5">Order #{{ order.pk }}</h2>
+                <span class="badge text-bg-dark">{{ order.get_status_display }}</span>
+            </div>
+            <p class="mb-1">Total: ${{ order.total_price }}</p>
+            <p class="text-secondary small">{{ order.created_at }}</p>
+            <a class="btn btn-outline-dark btn-sm"
+               href="{% url 'orders:confirmation' order.pk %}">
+                View order
+            </a>
+        </div>
+    </div>
+{% empty %}
+    <p>You have not placed any orders yet.</p>
+{% endfor %}
+{% endblock %}

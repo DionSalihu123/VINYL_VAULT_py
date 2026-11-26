@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Album catalog | Vinyl Vault{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Album catalog</h1>
+
+<form class="row g-3 mb-4" method="get">
+    <div class="col-md-4">
+        <label class="form-label" for="search">Search</label>
+        <input id="search"
+               class="form-control"
+               type="search"
+               name="search"
+               value="{{ filters.search|default:'' }}"
+               placeholder="Album or artist">
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="genre">Genre</label>
+        <select id="genre" class="form-select" name="genre">
+            <option value="">All genres</option>
+            {% for genre in genres %}
+                <option value="{{ genre.pk }}"
+                        {% if filters.genre == genre.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ genre.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="decade">Decade</label>
+        <select id="decade" class="form-select" name="decade">
+            <option value="">All decades</option>
+            {% for decade in decades %}
+                <option value="{{ decade }}"
+                        {% if filters.decade == decade|stringformat:"s" %}selected{% endif %}>
+                    {{ decade }}s
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="min_price">Min price</label>
+        <input id="min_price"
+               class="form-control"
+               type="number"
+               name="min_price"
+               min="0"
+               step="0.01"
+               value="{{ filters.min_price|default:'' }}">
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="max_price">Max price</label>
+        <input id="max_price"
+               class="form-control"
+               type="number"
+               name="max_price"
+               min="0"
+               step="0.01"
+               value="{{ filters.max_price|default:'' }}">
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="sort">Sort</label>
+        <select id="sort" class="form-select" name="sort">
+            <option value="newest" {% if filters.sort == "newest" %}selected{% endif %}>Newest</option>
+            <option value="title" {% if filters.sort == "title" %}selected{% endif %}>Title A-Z</option>
+            <option value="price_low" {% if filters.sort == "price_low" %}selected{% endif %}>Price: low to high</option>
+            <option value="price_high" {% if filters.sort == "price_high" %}selected{% endif %}>Price: high to low</option>
+            <option value="year_old" {% if filters.sort == "year_old" %}selected{% endif %}>Oldest release</option>
+            <option value="year_new" {% if filters.sort == "year_new" %}selected{% endif %}>Newest release</option>
+        </select>
+    </div>
+    <div class="col-md-9 d-flex align-items-end">
+        <button class="btn btn-dark me-2" type="submit">Apply filters</button>
+        <a class="btn btn-outline-secondary" href="{% url 'catalog:album_list' %}">Clear</a>
+    </div>
+</form>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+    {% for album in albums %}
+        <div class="col">
+            <article class="card h-100">
+                {% if album.cover_image %}
+                    <img class="card-img-top"
+                         src="{{ album.cover_image.url }}"
+                         alt="{{ album.title }} cover"
+                         style="aspect-ratio: 1; object-fit: cover;">
+                {% else %}
+                    <div class="card-img-top bg-secondary-subtle d-flex align-items-center justify-content-center"
+                         style="aspect-ratio: 1;">
+                        <span class="text-secondary">No cover</span>
+                    </div>
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <h2 class="h5 card-title">{{ album.title }}</h2>
+                    <p class="card-text text-secondary mb-1">{{ album.artist.name }}</p>
+                    <p class="card-text mb-3">{{ album.release_year }}</p>
+                    <div class="mt-auto d-flex align-items-center justify-content-between">
+                        <strong>${{ album.price }}</strong>
+                        <a class="btn btn-outline-dark btn-sm"
+                           href="{% url 'catalog:album_detail' album.pk %}">
+                            View
+                        </a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <p class="text-secondary">No albums match these filters.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+    <nav class="mt-4" aria-label="Catalog pages">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?{{ request.GET.urlencode }}&amp;page={{ page_obj.previous_page_number }}">
+                        Previous
+                    </a>
+                </li>
+            {% endif %}
+            <li class="page-item disabled">
+                <span class="page-link">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+            </li>
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?{{ request.GET.urlencode }}&amp;page={{ page_obj.next_page_number }}">
+                        Next
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | Vinyl Vault{% endblock %}
+
+{% block content %}
+<h1>My account</h1>
+<dl class="row">
+    <dt class="col-sm-3">Username</dt>
+    <dd class="col-sm-9">{{ user.username }}</dd>
+
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">{{ user.email|default:"Not provided" }}</dd>
+</dl>
+{% endblock %}

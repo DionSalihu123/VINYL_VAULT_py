@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Order confirmation | Vinyl Vault{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <h1>Order confirmed</h1>
+    <p class="text-secondary">Your simulated payment was successful.</p>
+</div>
+
+<div class="card mx-auto mt-4" style="max-width: 700px;">
+    <div class="card-body">
+        <h2 class="h4">Order #{{ order.pk }}</h2>
+        <p>Status: {{ order.get_status_display }}</p>
+        <p>Total: ${{ order.total_price }}</p>
+        <p><strong>Shipping address:</strong><br>{{ order.shipping_address|linebreaksbr }}</p>
+
+        <h3 class="h5 mt-4">Items</h3>
+        {% for item in order.items.all %}
+            <div class="d-flex justify-content-between border-bottom py-2">
+                <span>{{ item.quantity }} x {{ item.album_title }}</span>
+                <span>${{ item.line_total }}</span>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

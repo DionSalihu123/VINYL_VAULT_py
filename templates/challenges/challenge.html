@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Random Album Challenge | Vinyl Vault{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <h1 class="mb-2">Random Album Challenge</h1>
+        <p class="text-secondary mb-4">
+            Discover an album you have not received before. Ratings and repeated
+            recommendations improve the suggestions for your account.
+        </p>
+
+        <form class="card card-body mb-4" method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" for="genre">Genre</label>
+                    <select id="genre" class="form-select" name="genre">
+                        <option value="">Any genre</option>
+                        {% for genre in genres %}
+                            <option value="{{ genre.pk }}"
+                                    {% if request.POST.genre == genre.pk|stringformat:"s" %}selected{% endif %}>
+                                {{ genre.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="decade">Decade</label>
+                    <select id="decade" class="form-select" name="decade">
+                        <option value="">Any decade</option>
+                        {% for decade in decades %}
+                            <option value="{{ decade }}"
+                                    {% if request.POST.decade == decade|stringformat:"s" %}selected{% endif %}>
+                                {{ decade }}s
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="min_price">Minimum price</label>
+                    <input id="min_price"
+                           class="form-control"
+                           type="number"
+                           name="min_price"
+                           min="0"
+                           step="0.01"
+                           value="{{ request.POST.min_price|default:'' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="max_price">Maximum price</label>
+                    <input id="max_price"
+                           class="form-control"
+                           type="number"
+                           name="max_price"
+                           min="0"
+                           step="0.01"
+                           value="{{ request.POST.max_price|default:'' }}">
+                </div>
+            </div>
+            <div class="mt-3">
+                <button class="btn btn-dark" type="submit">Discover an album</button>
+            </div>
+        </form>
+
+        {% if no_match %}
+            <div class="alert alert-warning">
+                No new matching album is available. Reset your challenge history
+                or change the filters.
+            </div>
+        {% endif %}
+
+        {% if album %}
+            <section class="card">
+                <div class="row g-0">
+                    <div class="col-md-4">
+                        {% if album.cover_image %}
+                            <img class="img-fluid rounded-start w-100"
+                                 src="{{ album.cover_image.url }}"
+                                 alt="{{ album.title }} cover"
+                                 style="aspect-ratio: 1; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-secondary-subtle d-flex align-items-center justify-content-center"
+                                 style="aspect-ratio: 1;">
+                                No cover
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body">
+                            <h2 class="card-title">{{ album.title }}</h2>
+                            <p class="text-secondary">{{ album.artist.name }}</p>
+                            <p>
+                                {{ album.release_year }} |
+                                {% for genre in album.genres.all %}
+                                    {{ genre.name }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </p>
+                            <p class="h4">${{ album.price }}</p>
+                            <a class="btn btn-outline-dark"
+                               href="{% url 'catalog:album_detail' album.pk %}">
+                                View album
+                            </a>
+
+                            {% if user.is_authenticated %}
+                                <form class="mt-4" method="post"
+                                      action="{% url 'challenges:rate' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="album" value="{{ album.pk }}">
+                                    <label class="form-label" for="rating">Rate this album</label>
+                                    <select id="rating" class="form-select d-inline-block w-auto" name="value">
+                                        <option value="1">1 - Poor</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5 - Excellent</option>
+                                    </select>
+                                    <button class="btn btn-dark" type="submit">Save rating</button>
+                                </form>
+                            {% else %}
+                                <p class="mt-4 text-secondary">
+                                    <a href="{% url 'accounts:login' %}">Login</a>
+                                    to save ratings and personalize future challenges.
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+
+        <form class="mt-4" method="post">
+            {% csrf_token %}
+            <button class="btn btn-outline-secondary"
+                    type="submit"
+                    name="reset_history"
+                    value="1">
+                Reset challenge history
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | Vinyl Vault{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Checkout</h1>
+
+{% if cart_items %}
+    <div class="row">
+        <div class="col-lg-7">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.shipping_address.id_for_label }}">
+                        Shipping address
+                    </label>
+                    {{ form.shipping_address }}
+                    {% for error in form.shipping_address.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="alert alert-info">
+                    This is a simulated payment. No real payment will be taken.
+                </div>
+                <button class="btn btn-dark" type="submit">
+                    Confirm simulated payment
+                </button>
+            </form>
+        </div>
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h4">Order summary</h2>
+                    {% for item in cart_items %}
+                        <div class="d-flex justify-content-between border-bottom py-2">
+                            <span>{{ item.quantity }} x {{ item.album.title }}</span>
+                            <span>${{ item.line_total }}</span>
+                        </div>
+                    {% endfor %}
+                    <p class="h4 mt-3">Total: ${{ subtotal }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-secondary">
+        Your cart is empty.
+        <a href="{% url 'catalog:album_list' %}">Browse the catalog</a>.
+    </div>
+{% endif %}
+{% endblock %}
