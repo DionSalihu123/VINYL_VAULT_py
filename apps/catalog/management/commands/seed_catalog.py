@@ -50,7 +50,7 @@ class Command(BaseCommand):
         media_dir.mkdir(parents=True, exist_ok=True)
 
         created_albums = 0
-        updated_albums = 0
+        existing_albums = 0
 
         for artist_name, title, year, genre_name, filename, price, stock in ALBUM_DATA:
             artist, _ = Artist.objects.get_or_create(name=artist_name)
@@ -76,7 +76,7 @@ class Command(BaseCommand):
             if cover_name:
                 defaults["cover_image"] = cover_name
 
-            album, created = Album.objects.update_or_create(
+            album, created = Album.objects.get_or_create(
                 title=title,
                 artist=artist,
                 defaults=defaults,
@@ -86,11 +86,11 @@ class Command(BaseCommand):
             if created:
                 created_albums += 1
             else:
-                updated_albums += 1
+                existing_albums += 1
 
         self.stdout.write(
             self.style.SUCCESS(
                 f"Catalog seeded: {created_albums} albums created, "
-                f"{updated_albums} albums updated."
+                f"{existing_albums} already existed."
             )
         )

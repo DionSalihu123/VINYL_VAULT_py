@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.views.generic import TemplateView, View
 
 from apps.catalog.models import Genre
@@ -26,10 +26,9 @@ class ChallengeView(TemplateView):
             request.session["challenge_album_ids"] = []
             if request.user.is_authenticated:
                 ChallengeAttempt.objects.filter(user=request.user).delete()
-            else:
-                session_key = request.session.session_key
-                if session_key:
-                    ChallengeAttempt.objects.filter(session_key=session_key).delete()
+            session_key = request.session.session_key
+            if session_key:
+                ChallengeAttempt.objects.filter(session_key=session_key).delete()
             messages.success(request, "Challenge history has been reset.")
             return redirect("challenges:challenge")
 
@@ -44,10 +43,22 @@ class ChallengeView(TemplateView):
         if album is None:
             context = self.get_context_data(album=None)
             context["no_match"] = True
+            if request.headers.get("HX-Request") == "true":
+                return render(
+                    request,
+                    "challenges/_recommendation_result.html",
+                    context,
+                )
             return self.render_to_response(context)
 
         context = self.get_context_data(album=album)
         context["no_match"] = False
+        if request.headers.get("HX-Request") == "true":
+            return render(
+                request,
+                "challenges/_recommendation_result.html",
+                context,
+            )
         return self.render_to_response(context)
 
 

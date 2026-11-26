@@ -125,6 +125,12 @@ class SeedCatalogCommandTests(TestCase):
                 self.assertEqual(seeded_album.stock_quantity, 8)
                 self.assertTrue(seeded_album.cover_image)
 
+                seeded_album.stock_quantity = 2
+                seeded_album.save(update_fields=("stock_quantity",))
+                call_command("seed_catalog")
+                seeded_album.refresh_from_db()
+                self.assertEqual(seeded_album.stock_quantity, 2)
+
 
 class HomeViewTests(TestCase):
     def test_home_page_displays_catalog_entry_points(self):

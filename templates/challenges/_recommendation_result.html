@@ -1,0 +1,67 @@
+{% if no_match %}
+    <div class="alert alert-warning">
+        No new matching album is available. Reset your challenge history
+        or change the filters.
+    </div>
+{% endif %}
+
+{% if album %}
+    <section class="card">
+        <div class="row g-0">
+            <div class="col-md-4">
+                {% if album.cover_image %}
+                    <img class="img-fluid rounded-start w-100"
+                         src="{{ album.cover_image.url }}"
+                         alt="{{ album.title }} cover"
+                         style="aspect-ratio: 1; object-fit: cover;">
+                {% else %}
+                    <div class="bg-secondary-subtle d-flex align-items-center justify-content-center"
+                         style="aspect-ratio: 1;">
+                        No cover
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-md-8">
+                <div class="card-body">
+                    <h2 class="card-title">{{ album.title }}</h2>
+                    <p class="text-secondary">{{ album.artist.name }}</p>
+                    <p>
+                        {{ album.release_year }} |
+                        {% for genre in album.genres.all %}
+                            {{ genre.name }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    </p>
+                    <p class="h4">${{ album.price }}</p>
+                    <a class="btn btn-outline-dark"
+                       href="{% url 'catalog:album_detail' album.pk %}">
+                        View album
+                    </a>
+
+                    {% if user.is_authenticated %}
+                        <form class="mt-4" method="post"
+                              action="{% url 'challenges:rate' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="album" value="{{ album.pk }}">
+                            <label class="form-label" for="rating">Rate this album</label>
+                            <select id="rating"
+                                    class="form-select d-inline-block w-auto"
+                                    name="value">
+                                <option value="1">1 - Poor</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5 - Excellent</option>
+                            </select>
+                            <button class="btn btn-dark" type="submit">Save rating</button>
+                        </form>
+                    {% else %}
+                        <p class="mt-4 text-secondary">
+                            <a href="{% url 'accounts:login' %}">Login</a>
+                            to save ratings and personalize future challenges.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endif %}
